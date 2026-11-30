@@ -478,27 +478,27 @@ for i, pair in enumerate(top3(sales)):
 #
 print("=" * 60)
 print("[2-10]")
-# password = "9876"
+password = "9876"
 
 
-# def login(password):
-#     try_count = 0
-#     while True:
-#         try_pass = input("비밀번호: ")
-#         if try_pass == "":
-#             print("빈 줄은 세지 않습니다")
-#         elif try_pass == password:
-#             print("로그인 성공")
-#             return True
-#         else:
-#             try_count += 1
-#             print(f"틀렸습니다 ({try_count}/3)")
-#             if try_count == 3:
-#                 print("계정 잠금")
-#                 return False
+def login(password):
+    try_count = 0
+    while True:
+        try_pass = input("비밀번호: ")
+        if try_pass == "":
+            print("빈 줄은 세지 않습니다")
+        elif try_pass == password:
+            print("로그인 성공")
+            return True
+        else:
+            try_count += 1
+            print(f"틀렸습니다 ({try_count}/3)")
+            if try_count == 3:
+                print("계정 잠금")
+                return False
 
 
-# print(f"결과: {login(password)}")
+print(f"결과: {login(password)}")
 
 
 # ---------------------------------------------------------------------
@@ -546,28 +546,28 @@ print("[2-10]")
 #
 print("=" * 60)
 print("[2-11]")
-# menu = {"아메리카노": 4500, "라떼": 5000, "쿠키": 3200}
+menu = {"아메리카노": 4500, "라떼": 5000, "쿠키": 3200}
 
 
-# def take_order(menu):
-#     result = {}
-#     while True:
-#         order = input("메뉴: ")
-#         if order in menu:
-#             result[order] = result.get(order, 0) + 1
-#         elif order == "결제":
-#             break
-#         else:
-#             print(f"{order}: 메뉴에 없음")
-#     return result
+def take_order(menu):
+    result = {}
+    while True:
+        order = input("메뉴: ")
+        if order in menu:
+            result[order] = result.get(order, 0) + 1
+        elif order == "결제":
+            break
+        else:
+            print(f"{order}: 메뉴에 없음")
+    return result
 
 
-# total_price = 0
-# orders = take_order(menu)
-# for order, count in orders.items():
-#     print(f"{order} x{count} = {menu[order] * count:,}원")
-#     total_price += menu[order] * count
-# print(f"합계 {total_price:,}원")
+total_price = 0
+orders = take_order(menu)
+for order, count in orders.items():
+    print(f"{order} x{count} = {menu[order] * count:,}원")
+    total_price += menu[order] * count
+print(f"합계 {total_price:,}원")
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    메뉴: 아메리카노
@@ -715,6 +715,23 @@ print("=" * 60)
 print("[2-14]")
 
 
+def skip_reason(line):
+    return "빈 값" if len(line) == 3 else "칸 수"
+
+
+def write_skipped(path, bad):
+    with open(path, "w", encoding="utf-8") as f:
+        for bad_row in bad:
+            i, row = bad_row
+            f.write(f"{i}: {skip_reason(row)}: {','.join(row)}\n")
+        print(f"{len(bad)}줄 썼습니다 -> {path}")
+
+
+write_skipped("visits_skipped.txt", delete)
+with open("visits_skipped.txt", "r", encoding="utf-8") as f:
+    for line in f.readlines():
+        print(line.replace("\n", ""))
+
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    3줄 썼습니다 -> visits_skipped.txt
@@ -743,8 +760,38 @@ print("[2-14]")
 #
 #  ── 힌트 ── 이미 나온 단어를 기억해 둘 곳이 필요합니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[2-15]")
 
+
+def clean_wordbook(src, dst):
+    alive_words, deleted_lines = [], []
+    with open(src, "r", encoding="utf-8-sig") as f_r:
+        with open(dst, "w", encoding="utf-8") as f_w:
+            lines = f_r.readlines()
+            header = lines[0]
+            f_w.write(header)
+            rows = lines[1:]  # 헤더는 건너뜀
+            for row in rows:
+                splited = [x.strip() for x in row.split(",")]
+                if len(splited) == 3:
+                    word, mean, count = splited
+                    if word.lower() not in alive_words:
+                        alive_words.append(word.lower())
+                        f_w.write(f"{word.lower()},{mean},{count}\n")
+                    else:
+                        deleted_lines.append(row)
+                else:
+                    deleted_lines.append(row)
+    return (alive_words, deleted_lines)
+
+
+alive_words, deleted_lines = clean_wordbook("wordbook.csv", "wordbook_clean.csv")
+print(f"남긴 단어 {len(alive_words)}개 / 버린 줄 {len(deleted_lines)}개")
+with open("wordbook_clean.csv", "r", encoding="utf-8") as f:
+    lines = f.readlines()
+    for line in lines:
+        print(line.replace("\n", ""))
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -780,10 +827,27 @@ print("[2-14]")
 #
 #  ── 힌트 ── 돌려주면 함수는 거기서 끝납니다. 뒤 후보는 보지 않습니다. 파일이 있는지는 os.path.exists 가 알려 줍니다.
 #
+print("=" * 60)
+print("[2-16]")
 contact_files = ["contacts_today.csv", "contacts.csv", "contacts_old.csv"]
 word_files = ["words_a.csv", "words_b.csv"]
 
-# TODO: 여기에 코드를 쓰세요
+
+def read_first(paths):
+    for path in paths:
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            return (path, len(lines))
+        else:
+            print(f"{path} 없음 -> 다음 후보")
+    return ("", 0)
+
+
+path, line_count = read_first(contact_files)
+print(f"쓴 파일 '{path}' / {line_count}줄")
+path, line_count = read_first(word_files)
+print(f"쓴 파일 '{path}' / {line_count}줄")
 
 
 # ---------------------------------------------------------------------
@@ -817,10 +881,28 @@ word_files = ["words_a.csv", "words_b.csv"]
 #
 #  ── 힌트 ── 출력할 요일은 미룬 뒤의 날짜로 다시 구합니다. 요일 번호는 날짜의 weekday 가 알려 줍니다.
 #
+print("=" * 60)
+print("[2-17]")
+import datetime
+
+order_date = datetime.date(2026, 11, 26)
 ship_days = [1, 2, 3, 6]
 
-# TODO: 여기에 코드를 쓰세요
 
+def arrival(order_date, days):
+    dow_kr = ["월", "화", "수", "목", "금", "토", "일"]
+    print(f"주문일 {order_date} ({dow_kr[order_date.weekday()]})")
+    for day in days:
+        arrival_date = order_date + datetime.timedelta(days=day)
+        dow_idx = arrival_date.weekday()
+        if dow_kr[dow_idx] == "토":
+            arrival_date = arrival_date + datetime.timedelta(days=2)
+        elif dow_kr[dow_idx] == "일":
+            arrival_date = arrival_date + datetime.timedelta(days=1)
+        print(f"배송 {day}일 -> {arrival_date} ({dow_kr[arrival_date.weekday()]})")
+
+
+arrival(order_date, ship_days)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -850,10 +932,23 @@ ship_days = [1, 2, 3, 6]
 #
 #  ── 힌트 ── 합계 줄의 비중은 계산하지 않고 100 을 넣어도 됩니다. 폭과 소수 자리는 한 중괄호 안에 같이 씁니다. 글자도 곱할 수 있습니다.
 #
+print("=" * 60)
+print("[2-18]")
 menu_sales = {"아메리카노": 144000, "라떼": 85000, "쿠키": 38400, "케이크": 52000}
 
-# TODO: 여기에 코드를 쓰세요
 
+def print_report(sales):
+    print(f"{'매출':>7}{'비중':>5}  메뉴")
+    print("-" * 28)
+    for menu in sales:
+        print(
+            f"{sales[menu]:>9,}{sales[menu] / sum(menu_sales.values()):>7.1%}  {menu}"
+        )
+    print("-" * 28)
+    print(f"{sum(menu_sales.values()):>9,}{1:>7.1%}  합계")
+
+
+print_report(menu_sales)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -886,10 +981,26 @@ menu_sales = {"아메리카노": 144000, "라떼": 85000, "쿠키": 38400, "케�
 #
 #  ── 힌트 ── 새로 온 사람과 빠진 사람은 비교하는 방향만 다릅니다. 들어 있지 않은지는 not in 으로 봅니다.
 #
+print("=" * 60)
+print("[2-19]")
 yesterday = ["김민수", "이서연", "박지훈", "정하늘"]
 today = [" 이서연", "박지훈 ", "최유진", "이서연", "한도윤", "최유진 "]
 
-# TODO: 여기에 코드를 쓰세요
+
+def clean_names(names):
+    return list(sorted(set([name.strip() for name in names])))
+
+
+def only_in(a, b):
+    return list(sorted(set(a) - set(b)))
+
+
+clean_yes = clean_names(yesterday)
+clean_tod = clean_names(today)
+print(f"어제: {clean_yes}")
+print(f"오늘: {clean_tod}")
+print(f"새로 온 사람: {only_in(clean_tod, clean_yes)}")
+print(f"빠진 사람: {only_in(clean_yes, clean_tod)}")
 
 
 # ---------------------------------------------------------------------
@@ -920,9 +1031,51 @@ today = [" 이서연", "박지훈 ", "최유진", "이서연", "한도윤", "최
 #
 #  ── 힌트 ── 횟수와 일수는 같은 줄을 읽을 때 한꺼번에 더합니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[2-20]")
 
 
+def read_loans(path):
+    with open(path, "r", encoding="utf-8-sig") as f:
+        lines = f.readlines()
+        header = lines[0]
+        rows = lines[1:]
+
+        title_count = {}
+        title_days = {}
+        delete_lines = []
+        for row in rows:
+            splited = row.split(",")
+            if len(splited) == 4:
+                try:
+                    title, email, rent_days, ext_count = splited
+                    title = title.strip()
+                    rent_days = int(rent_days)
+                    title_count[title] = title_count.get(title, 0) + 1
+                    title_days[title] = title_days.get(title, 0) + rent_days
+                except:
+                    delete_lines.append(row)  # 대출일수가 '열흘'인 행에서 에러가 뜸
+
+            else:
+                delete_lines.append(row)
+    return title_count, title_days, delete_lines
+
+
+def write_report(path, counts, days):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("도서별 대출 횟수와 총 일수\n")
+        for title in counts.keys():
+            f.write(f"{counts[title]}회 {days[title]:>3}일  {title}\n")
+
+
+title_count, title_days, delete_lines = read_loans("loans.csv")
+print(f"도서 {len(title_count)}종 / 버린 줄 {len(delete_lines)}줄")
+write_report("loans_report.txt", title_count, title_days)
+
+with open("loans_report.txt", "r", encoding="utf-8") as f:
+    lines = f.readlines()
+    for line in lines:
+        print(line.replace("\n", ""))
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    도서 4종 / 버린 줄 4줄
