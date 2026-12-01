@@ -14,10 +14,24 @@
 # =====================================================================
 
 import os
+
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 # data 폴더를 작업 폴더로 잡아 줍니다.
 # 그래서 「받는 것)」 의 data/members.csv 는 코드에서 "members.csv" 로 엽니다.
+
+
+def read_file(path, skip_na=False, encoding="utf-8"):
+    """
+    파일을 읽어서 readlines의 결과값(행 리스트)을 개행문자(\n)를 없애고 반환하는 함수
+    skip_na: 빈 줄(\n)을 건너뛸지 여부
+    """
+    with open(path, "r", encoding=encoding) as f:
+        if skip_na:
+            lines = [line.replace("\n", "") for line in f.readlines() if line != "\n"]
+        else:
+            lines = [line.replace("\n", "") for line in f.readlines()]
+    return lines
 
 
 # =====================================================================
@@ -39,9 +53,64 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #
 #  ★ 막히면 2-7 을 다시 보세요.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-1]")
 
 
+def read_log(path):
+    lines = read_file(path, skip_na=True)
+    records, breaked = [], []
+    for idx, line in enumerate(lines, start=1):
+        splited = line.split(" | ")
+        if len(splited) == 3:
+            _, level, phrase = splited
+            level, phrase = level.strip(), phrase.strip()
+            records.append((level, phrase))
+        else:
+            breaked.append((idx, line))
+    return records, breaked
+
+
+def count_levels(records):
+    level_counts = {}
+    for record in records:
+        level_counts[record[0]] = level_counts.get(record[0], 0) + 1
+    return level_counts
+
+
+def top_message(records, level):
+    phrase_counts = {}
+    for lvl, phrase in records:
+        if lvl == level:
+            phrase_counts[phrase] = phrase_counts.get(phrase, 0) + 1
+    max_phrase, max_count = None, 0
+    for phrase in phrase_counts:
+        if max_count < phrase_counts[phrase]:
+            max_phrase = phrase
+            max_count = phrase_counts[phrase]
+    return max_phrase, max_count
+
+
+records, breaked = read_log("app.log")
+level_counts = count_levels(records)
+print(
+    f"INFO {level_counts['INFO']}건 / "
+    f"WARN {level_counts['WARN']}건 / "
+    f"ERROR {level_counts['ERROR']}건"
+)
+
+# 형식이깨진 줄
+print(f"형식이 깨진 줄 {len(breaked)}줄")
+for idx, line in breaked:
+    print(f"  {idx}번 줄: {line}")
+
+# 가장 많은 WARN
+max_phrase, max_count = top_message(records, "WARN")
+print(f"가장 많은 WARN: {max_phrase} ({max_count}건)")
+
+# 가장 많은 ERROR
+max_phrase, max_count = top_message(records, "ERROR")
+print(f"가장 많은 ERROR: {max_phrase} ({max_count}건)")
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    INFO 4건 / WARN 3건 / ERROR 6건
@@ -79,9 +148,87 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #  ★ 막히면 2-14 를 다시 보세요.
 #  ── 힌트 ── 줄 머리는 startswith 로 봅니다. 조건을 뒤집을 땐 not 입니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-2]")
 
 
+def is_date(text):
+    if len(text) != 10:
+        return False
+    for i in range(10):
+        if i in (4, 7):
+            if text[i] != "-":
+                return False
+        else:
+            if not text[i].isdecimal():
+                return False
+    return True
+
+
+def parse_memo(path):
+    todo_list, error_list = [], []
+    lines = read_file(path, skip_na=False)
+    for idx, line in enumerate(lines, start=1):
+        # 빈 줄과 「#」 으로 시작하는 줄(주석)은 건너뜀
+        if len(line) == 0 or line.startswith("#"):
+            continue
+
+        splited = line.split(" / ")
+        # 검사 순서 칸 수(4칸) -> 날짜 -> 회비
+        if len(splited) != 4:
+            error_list.append((idx, "칸 수", line))
+        else:
+            date, meeting, place, fee = splited
+            if not is_date(date):
+                error_list.append((idx, "날짜", line))
+            else:
+                try:
+                    fee = 0 if fee == "무료" else int(fee)
+                    todo_list.append([date, meeting, place, fee])
+                except:
+                    error_list.append((idx, "회비", line))
+    return todo_list, error_list
+
+
+def write_schedule(path, rows):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("날짜,모임,장소,회비\n")
+        for row in rows:
+            date, meeting, place, fee = row
+            f.write(f"{date},{meeting},{place},{fee}\n")
+
+
+def write_errors(path, errors):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("날짜,모임,장소,회비\n")
+        for error in errors:
+            idx, reason, line = error
+            f.write(f"{idx}: {reason}: {line}\n")
+
+
+todo_list, error_list = parse_memo("schedule_memo.txt")
+print(f"일정 {len(todo_list)}건 / 오류 {len(error_list)}건")
+
+# 월별 회비 집계
+monthly_fee = {}
+for todo in todo_list:
+    date, meeting, place, fee = todo
+    month = date[:7]
+    monthly_fee[month] = monthly_fee.get(month, 0) + fee
+for month in monthly_fee:
+    print(f"{month} 회비 {monthly_fee[month]:,}원")
+
+# schedule.csv 쓰고 읽기
+write_schedule("schedule.csv", todo_list)
+lines = read_file("schedule.csv")
+for line in lines:
+    print(line.replace("\n", ""))
+
+# schedule_errors.txt 쓰고 읽기
+write_errors("schedule_errors.txt", error_list)
+lines = read_file("schedule_errors.txt")
+for line in lines:
+    print(line.replace("\n", ""))
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    일정 6건 / 오류 5건
@@ -128,9 +275,67 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #  ★ 막히면 2-15 를 다시 보세요.
 #  ── 힌트 ── 바꾸다 실패할 수 있는 줄은 try 로 감싸고 except ValueError 에서 받습니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-3]")
 
 
+def clean_email(text):
+    return text.strip().lower()
+
+
+def parse_memo(path):
+    alive_list, delete_list = [], []
+    lines = read_file(path, skip_na=False)
+    for idx, line in enumerate(lines, start=1):
+        # 머리줄·빈 줄은 건너뜀
+        if idx == 1 or len(line) == 0:
+            continue
+
+        splited = line.split(",")
+        # 검사 순서 칸 수(4칸) -> 메일(@ 가 없음) -> 포인트(정수로 안 바뀜) -> 중복
+        if len(splited) != 4:
+            delete_list.append((idx, "칸 수", line))
+        else:
+            name, email, region, point = splited
+            name = name.strip()
+            email = clean_email(email)
+            region = region.strip() if region != "" else "미정"
+            if "@" not in email:
+                delete_list.append((idx, "메일", line))
+            else:
+                try:
+                    point = int(point)
+                    if [name, email, region, point] not in alive_list:
+                        alive_list.append([name, email, region, point])
+                    else:
+                        delete_list.append((idx, "중복", line))
+                except:
+                    delete_list.append((idx, "포인트", line))
+    return alive_list, delete_list
+
+
+def write_members(path, rows):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("이름,메일,도시,포인트\n")
+        for row in rows:
+            name, meeting, region, point = row
+            f.write(f"{name},{meeting},{region},{point}\n")
+
+
+lines = read_file("members.csv")
+alive_list, delete_list = parse_memo("members.csv")
+print(f"살린 회원 {len(alive_list)}명 / 버린 줄 {len(delete_list)}줄")
+
+# 버린줄 읽기
+for delete in delete_list:
+    idx, reason, line = delete
+    print(f"  {idx}: {reason}: {line}")
+
+# members_clean.csv 쓰고 읽기
+write_members("members_clean.csv", alive_list)
+lines = read_file("members_clean.csv")
+for line in lines:
+    print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    살린 회원 6명 / 버린 줄 5줄
@@ -173,9 +378,9 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #
 #  ★ 막히면 2-12 를 다시 보세요.
 #
+print("=" * 60)
+print("[3-4]")
 samples = ["031-123-4567", "+82 10-2345-6789", "(010) 3456 7890", "010-123-456"]
-
-# TODO: 여기에 코드를 쓰세요
 
 
 # ---------------------------------------------------------------------
@@ -220,10 +425,14 @@ samples = ["031-123-4567", "+82 10-2345-6789", "(010) 3456 7890", "010-123-456"]
 #
 #  ★ 막히면 2-16 을 다시 보세요.
 #
+print("=" * 60)
+print("[3-5]")
 done_ids = [2, 4, 7]
 new_titles = ["관리비 영수증 정리", " 우유 사기 ", "세탁소 들르기"]
+import json
 
-# TODO: 여기에 코드를 쓰세요
+file = json.load("todos.json")
+print(file)
 
 
 # ---------------------------------------------------------------------
@@ -269,8 +478,14 @@ new_titles = ["관리비 영수증 정리", " 우유 사기 ", "세탁소 들르
 #  ★ 막히면 2-13 을 다시 보세요.
 #  ── 힌트 ── 기본값 딕셔너리는 copy 한 사본에 덮어씁니다.
 #
-DEFAULTS = {"store_name": "우리 가게", "open_hour": 9, "close_hour": 21,
-            "delivery_fee": 3000, "free_delivery_min": 20000, "notice": "없음"}
+DEFAULTS = {
+    "store_name": "우리 가게",
+    "open_hour": 9,
+    "close_hour": 21,
+    "delivery_fee": 3000,
+    "free_delivery_min": 20000,
+    "notice": "없음",
+}
 NUMBER_KEYS = ["open_hour", "close_hour", "delivery_fee", "free_delivery_min"]
 
 # TODO: 여기에 코드를 쓰세요
@@ -777,6 +992,7 @@ def broken_total(path):
             except:
                 continue
     return total, counted
+
 
 total, counted = broken_total("wordbook.csv")
 print(f"고치기 전: 합계 {total}회 / 센 줄 {counted}줄")
