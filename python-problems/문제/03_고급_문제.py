@@ -429,12 +429,70 @@ print("=" * 60)
 print("[3-5]")
 done_ids = [2, 4, 7]
 new_titles = ["관리비 영수증 정리", " 우유 사기 ", "세탁소 들르기"]
+
+
+def next_id(todos):
+    max_id = 0
+    for todo in todos:
+        if max_id < todo["id"]:
+            max_id = todo["id"]
+    return max_id + 1
+
+
+def mark_done(todos, ids):
+    """
+    ids에 있고 todos에 있는 id는 done=True로 변환하고
+    ids에 있으나 todos에 없는 id를 반환하는 함수
+    """
+    none_numbers = ids.copy()
+    for todo in todos:
+        if todo["id"] in ids:
+            todo["done"] = True
+            none_numbers.remove(todo["id"])
+    return none_numbers
+
+
+def add_todos(todos, titles):
+    titles = [title.strip() for title in titles]  # titles 내 값의 공백제거
+    already_titles = []
+    for todo in todos:
+        if todo["title"] in titles:
+            already_titles.append(todo["title"])
+    new_titles = [title for title in titles if title not in already_titles]
+    for title in new_titles:
+        todos.append({"id": next_id(todos), "title": title, "done": False})
+    return already_titles
+
+
 import json
 
-file = json.load("todos.json")
-print(file)
+input_path = "todos.json"
+output_path = "todos_after.json"
+# todos.json 읽기
+with open(input_path, "r", encoding="utf-8") as f:
+    todos = json.load(f)
 
+# 없는 번호와 이미 있는 제목 찾기
+none_numbers = mark_done(todos, done_ids)
+already_titles = add_todos(todos, new_titles)
+print(f"없는 번호: {none_numbers}")
+print(f"이미 있는 제목: {already_titles}")
 
+# todos_after.json 쓰기
+with open(output_path, "w", encoding="utf-8") as f:
+    json.dump(todos, f, ensure_ascii=False, indent=2)
+
+# todos_after.json json으로 읽기
+with open(output_path, "r", encoding="utf-8") as f:
+    todos = json.load(f)
+    for todo in todos:
+        check = "[v]" if todo["done"] else "[ ]"
+        print(f"{check} {todo['id']} {todo['title']}")
+
+# todos_after.json readline으로 읽기
+with open(output_path, "r", encoding="utf-8") as f:
+    for _ in range(5):
+        print(f.readline(), end="")
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    없는 번호: [4]
@@ -478,6 +536,8 @@ print(file)
 #  ★ 막히면 2-13 을 다시 보세요.
 #  ── 힌트 ── 기본값 딕셔너리는 copy 한 사본에 덮어씁니다.
 #
+print("=" * 60)
+print("[3-6]")
 DEFAULTS = {
     "store_name": "우리 가게",
     "open_hour": 9,
@@ -529,8 +589,51 @@ NUMBER_KEYS = ["open_hour", "close_hour", "delivery_fee", "free_delivery_min"]
 #  ── 힌트 ── 폴더 안 이름은 os.listdir 가 줍니다. 끝 글자는 endswith 로 봅니다.
 #
 # TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-7]")
 
 
+def csv_names(folder):
+    files = os.listdir(folder)
+    csv_files = [file for file in files if file.endswith(".csv")]
+    return list(sorted(csv_files))
+
+
+def read_rows(path):
+    lines = read_file(path, skip_na=True, encoding="utf-8")
+    return lines[1:]  # 머리줄 제외
+
+
+def merge_daily(folder, out_path):
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write("날짜,품목,수량,금액\n")
+        rows_count, total_price = {}, 0
+        csv_files = csv_names(folder)
+        for file in csv_files:
+            rows = read_rows(os.path.join(folder, file))
+            rows_count[file] = len(rows)
+            for row in rows:
+                f.write(f"{file[:-4]},{row}\n")
+                menu, count, price = row.split(",")
+                total_price += int(price)
+    return rows_count, total_price
+
+
+input_path = "daily"
+output_path = "daily_all.csv"
+
+# daily 폴더내의 csv 파일별 행수와 전체 행수, 전체 금액 조회
+rows_count, total_price = merge_daily(input_path, output_path)
+total_row_count = 0
+for file_name in rows_count.keys():
+    print(f"{file_name} {rows_count[file_name]}줄")
+    total_row_count += rows_count[file_name]
+print(f"합친 줄 {total_row_count}개 / 매출 합계 {total_price:,}원 -> {output_path}")
+
+# daily_all.csv 읽기
+lines = read_rows(output_path)
+for line in lines:
+    print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    2026-11-24.csv 3줄
@@ -573,11 +676,90 @@ NUMBER_KEYS = ["open_hour", "close_hour", "delivery_fee", "free_delivery_min"]
 #
 #  ★ 막히면 2-9 를 다시 보세요.
 #
+print("=" * 60)
+print("[3-8]")
 WORD_DAYS = {"열흘": 10, "보름": 15}
 
-# TODO: 여기에 코드를 쓰세요
+
+def to_days(text):
+    try:
+        return int(text)
+    except:
+        return WORD_DAYS.get(text, -1)
 
 
+def overdue_days(days, renewals):
+    overdues = []
+    for i in range(len(days)):
+        duration = 14 + 7 * renewals[i]
+        overdues.append(max(days[i] - duration, 0))
+    return overdues
+
+
+def sum_overdue(path):
+    lines = read_file(path, skip_na=False)
+    emails, days, renewals = [], [], []
+    unknown = []
+    for idx, line in enumerate(lines, start=1):
+        # 빈 줄은 건너뜁니다. 줄번호는 머리줄이 1번.
+        if idx == 1 or line == "":
+            continue
+        splited = line.split(",")
+
+        # 칸이 4개가 아니거나 일수를 못 읽은(to_days == -1) 줄은 「확인 필요」.
+        if len(splited) != 4:
+            unknown.append(idx)
+        else:
+            title, email_raw, day_text, count_text = splited
+            email = email_raw.strip().lower()
+            day = to_days(day_text)
+            count = int(count_text)
+            if day == -1:
+                unknown.append(idx)
+            else:
+                emails.append(email)
+                days.append(day)
+                renewals.append(count)
+
+    overdues = overdue_days(days, renewals)
+    overdues_count = sum([v > 0 for v in overdues])
+    overdues_totals = {}
+    for i in range(len(days)):
+        overdues_totals[emails[i]] = overdues_totals.get(emails[i], 0) + overdues[i]
+    return overdues_totals, overdues_count, unknown
+
+
+def write_report(path, totals, count, unknown):
+    with open(path, "w", encoding="utf-8") as f:
+        # 총 연체일이 0인 사람(email)은 제거하고 연체일을 기준으로 내림차순 정렬
+        sorted_totals = dict(
+            sorted(
+                [(k, v) for k, v in totals.items() if v != 0],
+                key=lambda x: x[1],
+                reverse=True,
+            )
+        )
+        f.write(
+            f"연체 {count}건 / 회원 {len(sorted_totals)}명 / 확인 필요 줄 {unknown}\n"
+        )
+        for idx, (email, overdue) in enumerate(sorted_totals.items(), start=1):
+            f.write(f"{idx}위 {overdue:>2}일 {100 * overdue:>5,}원  {email}\n")
+        print(f"{len(sorted_totals) + 1}줄 썼습니다 -> {path}")
+
+
+input_path = "loans_nov.csv"
+output_path = "overdue_report.txt"
+
+# loans_nov.csv 읽고 (회원별 연체일 합 딕셔너리, 연체 건수, 확인 필요 줄번호 목록) 반환
+overdues_totals, overdues_count, unknown = sum_overdue(input_path)
+
+# overdue_report.txt에 쓰기
+write_report(output_path, overdues_totals, overdues_count, unknown)
+
+# overdue_report.txt에 읽기
+lines = read_file(output_path)
+for line in lines:
+    print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    6줄 썼습니다 -> overdue_report.txt
@@ -612,9 +794,74 @@ WORD_DAYS = {"열흘": 10, "보름": 15}
 #
 #  ★ 막히면 2-19 를 다시 보세요.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-9]")
 
 
+def time_text(minutes):
+    """「X시간 Y분」 글자. 60분 미만이면 「Y분」"""
+    if minutes < 60:
+        return f"{minutes}분"
+    else:
+        return f"{minutes // 60}시간 {minutes % 60}분"
+
+
+def load_visits(path):
+    """([(날짜, 메일, 분), ...], 뺀 줄 수)"""
+    lines = read_file(path)[1:]
+    delete_count = 0
+    correct_rows = []
+    for line in lines:
+        if line == "":
+            delete_count += 1
+            continue
+        splited = line.split(",")
+        if len(splited) != 3:
+            delete_count += 1
+        else:
+            date, email_raw, minute_raw = splited
+            try:
+                email = email_raw.strip().lower()
+                minute = int(minute_raw)
+                correct_rows.append((date, email, minute))
+            except:
+                delete_count += 1
+
+    return correct_rows, delete_count
+
+
+def by_date(visits):
+    """(날짜별 명수 딕셔너리, 날짜별 분 합 딕셔너리, 겹친 기록 수)"""
+    date_emails = {}  # 날짜:[이메일, ...] 형식으로 중복을 제외하여 저장 후, 개수(len)로 변환
+    date_minutes = {}
+    duplicated_count = 0
+    for visit in visits:
+        date, email, minute = visit
+        if date in date_emails:
+            # 같은 날짜에 같은 이메일이 없을때만(중복이 아님) 갱신
+            if email not in date_emails[date]:
+                date_emails[date].append(email)
+                date_minutes[date] += minute
+            else:
+                duplicated_count += 1
+        else:
+            date_emails[date] = [email]
+            date_minutes[date] = minute
+    date_emails = {k: len(v) for (k, v) in date_emails.items()}
+    return date_emails, date_minutes, duplicated_count
+
+
+input_path = "visits.csv"
+correct_rows, delete_count = load_visits(input_path)
+date_emails, date_minutes, duplicated_count = by_date(correct_rows)
+
+total_count, total_time = 0, 0
+for date in date_emails.keys():
+    print(f"{date}  {date_emails[date]}명  {time_text(date_minutes[date])}")
+    total_count += date_emails[date]
+    total_time += date_minutes[date]
+print(f"합계 {total_count}명  {time_text(total_time)}")
+print(f"뺀 줄 {delete_count}줄 / 겹친 기록 {duplicated_count}줄")
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    2026-11-01  2명  47분
@@ -648,7 +895,18 @@ WORD_DAYS = {"열흘": 10, "보름": 15}
 #
 #  ★ 막히면 2-9 를 다시 보세요.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-10]")
+input_path = "posts.txt"
+
+
+def load_posts(path):
+    lines = read_file(input_path)
+    for line in lines:
+        splited = line.split("|")
+        if len(splited) != 4:
+            continue
+        idx, date, title, cate = splited
 
 
 # ---------------------------------------------------------------------
