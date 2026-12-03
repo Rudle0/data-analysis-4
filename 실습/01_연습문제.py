@@ -89,6 +89,9 @@ print(f"범위: {(g.max() - g.min()).round(1).to_dict()}")
 # =====================================================================
 print("=" * 50)
 print("[문제 4]")
+print(f"배치별 행 수: {df['배치'].value_counts().to_dict()}")
+print(f"기대 행 수: 45, 실제 행 수: {df['배치'].value_counts().sum()}")
+print(f"합계 검산: {df['배치'].value_counts().sum() == len(df)}")
 
 
 # =====================================================================
@@ -107,3 +110,12 @@ print("[문제 4]")
 # =====================================================================
 print("=" * 50)
 print("[문제 5]")
+import numpy as np
+
+cp = df["CP값"].values
+MAD = np.abs(cp - cp.mean()).mean()
+scores = (cp - cp.mean()) / MAD
+print(f"튀는 값 개수: {(scores > 3).sum()}")
+
+outliers = df[(scores > 3)]
+print(f"튀는 행: {outliers[['배치', '측정시각', 'CP값']].values.tolist()}")
