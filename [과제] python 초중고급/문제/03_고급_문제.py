@@ -994,76 +994,76 @@ print("=" * 60)
 print("[3-11]")
 
 
-def load_emails(path):
-    lines = read_file(path, skip_na=True)[1:]
-    emails = []
-    for line in lines:
-        email_raw = line.split(",")[1]
-        email = email_raw.strip().lower()
-        emails.append(email)
-    return emails
+# def load_emails(path):
+#     lines = read_file(path, skip_na=True)[1:]
+#     emails = []
+#     for line in lines:
+#         email_raw = line.split(",")[1]
+#         email = email_raw.strip().lower()
+#         emails.append(email)
+#     return emails
 
 
-def ask_email(emails):
-    """-> 통과한 메일"""
-    while True:
-        email = input("메일: ").lower()
-        # 메일 검사 순서: 「@」 가 없다 -> 기존 메일이나 이번에 받은 메일과 같다.
-        if "@" not in email:
-            print("  다시 입력: 메일 모양이 아닙니다")
-        elif email in emails:
-            print("  다시 입력: 이미 가입한 메일입니다")
-        else:
-            emails.append(email)
-            break
-    return email
+# def ask_email(emails):
+#     """-> 통과한 메일"""
+#     while True:
+#         email = input("메일: ").lower()
+#         # 메일 검사 순서: 「@」 가 없다 -> 기존 메일이나 이번에 받은 메일과 같다.
+#         if "@" not in email:
+#             print("  다시 입력: 메일 모양이 아닙니다")
+#         elif email in emails:
+#             print("  다시 입력: 이미 가입한 메일입니다")
+#         else:
+#             emails.append(email)
+#             break
+#     return email
 
 
-def ask_point():
-    """-> 통과한 포인트(정수)"""
-    while True:
-        point_text = input("포인트: ")
-        # 포인트: 정수로 못 바꾸면 거절, 0 보다 작으면 거절(0 은 받습니다).
-        # 거절하면 「  다시 입력: 사유」 를 찍고 같은 것을 다시 묻습니다.
-        try:
-            point = int(point_text)
-            if point < 0:
-                print("  다시 입력: 포인트는 0 이상이어야 합니다")
-            else:
-                break
-        except ValueError:
-            print("  다시 입력: 포인트는 숫자로 적어 주세요")
-    return point
+# def ask_point():
+#     """-> 통과한 포인트(정수)"""
+#     while True:
+#         point_text = input("포인트: ")
+#         # 포인트: 정수로 못 바꾸면 거절, 0 보다 작으면 거절(0 은 받습니다).
+#         # 거절하면 「  다시 입력: 사유」 를 찍고 같은 것을 다시 묻습니다.
+#         try:
+#             point = int(point_text)
+#             if point < 0:
+#                 print("  다시 입력: 포인트는 0 이상이어야 합니다")
+#             else:
+#                 break
+#         except ValueError:
+#             print("  다시 입력: 포인트는 숫자로 적어 주세요")
+#     return point
 
 
-def save_members(path, rows):
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("이름,메일,포인트\n")
-        for row in rows:
-            f.write(row + "\n")
-        print(f"새 회원 {len(rows)}명 -> {path}")
+# def save_members(path, rows):
+#     with open(path, "w", encoding="utf-8") as f:
+#         f.write("이름,메일,포인트\n")
+#         for row in rows:
+#             f.write(row + "\n")
+#         print(f"새 회원 {len(rows)}명 -> {path}")
 
 
-input_path = "members.csv"
-output_path = "new_members.csv"
+# input_path = "members.csv"
+# output_path = "new_members.csv"
 
-emails = load_emails(input_path)
-rows = []
-while True:
-    name = input("이름(빈 줄이면 끝): ")
-    if name == "":
-        break
-    email = ask_email(emails)
-    point = ask_point()
-    rows.append(f"{name},{email},{point}")
+# emails = load_emails(input_path)
+# rows = []
+# while True:
+#     name = input("이름(빈 줄이면 끝): ")
+#     if name == "":
+#         break
+#     email = ask_email(emails)
+#     point = ask_point()
+#     rows.append(f"{name},{email},{point}")
 
-# new_members.csv에 새로 입력한 데이터를 기입
-save_members(output_path, rows)
+# # new_members.csv에 새로 입력한 데이터를 기입
+# save_members(output_path, rows)
 
-# new_members.csv 읽기
-lines = read_file(output_path)
-for line in lines:
-    print(line)
+# # new_members.csv 읽기
+# lines = read_file(output_path)
+# for line in lines:
+#     print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    이름(빈 줄이면 끝): 홍길동
@@ -1123,6 +1123,69 @@ print("=" * 60)
 print("[3-12]")
 
 
+# def load_stock(path):
+#     """-> (재고 딕셔너리, 안전재고 딕셔너리)"""
+#     lines = read_file(path)[1:]
+#     stocks, safe_stocks = {}, {}
+#     for line in lines:
+#         item, stock_raw, safe_stock_raw = line.split(",")
+#         stocks[item] = int(stock_raw)
+#         safe_stocks[item] = int(safe_stock_raw)
+#     return stocks, safe_stocks
+
+
+# def ship(stock, safety, item, text):
+#     try:
+#         # 1 이상의 정수가 아니다
+#         count = int(text)
+#         if count < 1 or not text.isdigit():
+#             return f"  수량은 1 이상의 정수로: {text}"
+
+#         # 재고보다 많다
+#         if count > stock[item]:
+#             return f"  재고 부족: {item} 남은 {count}개"
+
+#         stock[item] -= count
+#         if stock[item] >= safety[item]:
+#             return f"출고: {item} {count}개, 남은 {stock[item]}개"
+#         else:
+#             return f"출고: {item} {count}개, 남은 {stock[item]}개 (안전재고 {safety[item]}개 미만)"
+#     except ValueError:
+#         return f"  수량은 1 이상의 정수로: {text}"
+
+
+# def save_stock(path, stock, safety):
+#     with open(path, "w", encoding="utf-8") as f:
+#         f.write("품목,재고,안전재고\n")
+#         for item in stock.keys():
+#             f.write(f"{item},{stock[item]},{safety[item]}\n")
+#     print(f"{path} 에 저장했습니다")
+
+
+# input_path = "stock.csv"
+# output_path = "stock_after.csv"
+# stock, safety = load_stock(input_path)
+
+
+# while True:
+#     item = input("품목: ")
+#     if item == "끝":
+#         break
+#     item = item.strip()
+#     if item not in stock.keys():
+#         print(f"  없는 품목입니다: {item}")
+#         continue
+#     count = input("수량: ")
+#     result = ship(stock, safety, item, count)
+#     print(result)
+
+# # stock_after.csv 쓰기
+# save_stock(output_path, stock, safety)
+
+# # stock_after.csv 읽기
+# lines = read_file(output_path)
+# for line in lines:
+#     print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    품목: 볼펜
@@ -1187,6 +1250,57 @@ print("[3-12]")
 print("=" * 60)
 print("[3-13]")
 
+
+def find_date(name):
+    for i in range(len(name)):
+        if name[i].isdigit():
+            first_i = i
+            break
+    if name[first_i + 4] == "-":
+        return name[first_i : first_i + 10]
+    else:
+        year = name[first_i : first_i + 4]
+        month = name[first_i + 4 : first_i + 6]
+        day = name[first_i + 6 : first_i + 8]
+        return f"{year}-{month}-{day}"
+
+
+def new_name(old, plan):
+    """-> 앞에서 정한 새 이름과 겹치지 않는 새 이름"""
+    filename, ext_raw = os.path.splitext(old)
+    ext = ext_raw.lower()
+    date = find_date(filename)
+    new = date + ext
+    i = 2
+    while new in plan.keys():
+        new = f"{date}_{i}{ext}"
+        i += 1
+    return new
+
+
+def make_plan(path):
+    """-> {새 이름: 옛 이름} 딕셔너리 (파일에 적힌 순서대로)"""
+    lines = read_file(path, skip_na=True)
+    plan = {}
+    for line in lines:
+        new = new_name(line, plan)
+        plan[new] = line
+    return plan
+
+
+input_path = "photo_list.txt"
+output_path = "rename_plan.txt"
+
+plan = make_plan(input_path)
+# rename_plan.txt 에 「옛 이름 -> 새 이름」 을 한 줄씩 쓰세요.
+with open(output_path, "w", encoding="utf-8") as f:
+    for new in plan.keys():
+        f.write(f"{plan[new]} -> {new}\n")
+    print(f"계획 {len(plan)}건 -> {output_path}")
+
+lines = read_file(output_path)
+for line in lines:
+    print(line)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
