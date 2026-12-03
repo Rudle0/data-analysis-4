@@ -897,17 +897,54 @@ print(f"뺀 줄 {delete_count}줄 / 겹친 기록 {duplicated_count}줄")
 #
 print("=" * 60)
 print("[3-10]")
-input_path = "posts.txt"
 
 
 def load_posts(path):
-    lines = read_file(input_path)
+    """-> (공지 제목, 공개 글 목록)"""
+    lines = read_file(input_path)[1:]
+    notice = None  # 공지 제목
+    public_posts = []  # 공개글 목록
     for line in lines:
         splited = line.split("|")
+        # 칸이 4개가 아닌 줄은 건너뜁니다.
         if len(splited) != 4:
             continue
-        idx, date, title, cate = splited
 
+        idx, date, title, cate = splited
+        if cate == "공지":
+            notice = title
+        elif cate == "공개":
+            public_posts.append((date, int(idx), title))
+
+    # 최신순 = 날짜가 늦은 글 먼저, 날짜가 같으면 번호가 큰 글 먼저
+    public_posts = sorted(public_posts, key=lambda x: (x[0], x[1]), reverse=True)
+    return public_posts, notice
+
+
+def page_count(posts, size):
+    """-> 전체 쪽 수"""
+    return len(posts) // size if len(posts) % size == 0 else len(posts) // size + 1
+
+
+def show_page(notice, posts, page, size):
+    """-> 그 쪽을 화면에 찍기만 합니다"""
+    pages = page_count(posts, size)
+    # 1 보다 작거나 전체 쪽 수보다 큰 쪽은 「없는 쪽」 한 줄만 찍습니다.
+    if page < 1 or page > pages:
+        print(f"[{page}쪽] 없는 쪽입니다 (전체 {pages}쪽)")
+        return
+
+    print(f"[{page}/{pages}쪽] 글 {len(posts)}개")
+    print(f"  [공지] {notice}")
+    for i in range((page - 1) * size, min(page * size, len(posts))):
+        date, idx, title = posts[i]
+        print(f"  {idx:>3}  {date}  {title}")
+
+
+input_path = "posts.txt"
+posts, notice = load_posts(input_path)
+for page in [1, 3, 4, 0]:
+    show_page(notice, posts, page, 4)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -953,9 +990,80 @@ def load_posts(path):
 #
 #  ★ 막히면 2-10 을 다시 보세요.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-11]")
 
 
+def load_emails(path):
+    lines = read_file(path, skip_na=True)[1:]
+    emails = []
+    for line in lines:
+        email_raw = line.split(",")[1]
+        email = email_raw.strip().lower()
+        emails.append(email)
+    return emails
+
+
+def ask_email(emails):
+    """-> 통과한 메일"""
+    while True:
+        email = input("메일: ").lower()
+        # 메일 검사 순서: 「@」 가 없다 -> 기존 메일이나 이번에 받은 메일과 같다.
+        if "@" not in email:
+            print("  다시 입력: 메일 모양이 아닙니다")
+        elif email in emails:
+            print("  다시 입력: 이미 가입한 메일입니다")
+        else:
+            emails.append(email)
+            break
+    return email
+
+
+def ask_point():
+    """-> 통과한 포인트(정수)"""
+    while True:
+        point_text = input("포인트: ")
+        # 포인트: 정수로 못 바꾸면 거절, 0 보다 작으면 거절(0 은 받습니다).
+        # 거절하면 「  다시 입력: 사유」 를 찍고 같은 것을 다시 묻습니다.
+        try:
+            point = int(point_text)
+            if point < 0:
+                print("  다시 입력: 포인트는 0 이상이어야 합니다")
+            else:
+                break
+        except ValueError:
+            print("  다시 입력: 포인트는 숫자로 적어 주세요")
+    return point
+
+
+def save_members(path, rows):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("이름,메일,포인트\n")
+        for row in rows:
+            f.write(row + "\n")
+        print(f"새 회원 {len(rows)}명 -> {path}")
+
+
+input_path = "members.csv"
+output_path = "new_members.csv"
+
+emails = load_emails(input_path)
+rows = []
+while True:
+    name = input("이름(빈 줄이면 끝): ")
+    if name == "":
+        break
+    email = ask_email(emails)
+    point = ask_point()
+    rows.append(f"{name},{email},{point}")
+
+# new_members.csv에 새로 입력한 데이터를 기입
+save_members(output_path, rows)
+
+# new_members.csv 읽기
+lines = read_file(output_path)
+for line in lines:
+    print(line)
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    이름(빈 줄이면 끝): 홍길동
@@ -1011,6 +1119,8 @@ def load_posts(path):
 #  ★ 막히면 2-11 을 다시 보세요.
 #
 # TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-12]")
 
 
 # ---------------------------------------------------------------------
@@ -1074,7 +1184,8 @@ def load_posts(path):
 #  ★ 막히면 2-12 를 다시 보세요.
 #  ── 힌트 ── 리스트 맨 끝 칸은 [-1] 입니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-13]")
 
 
 # ---------------------------------------------------------------------
@@ -1116,7 +1227,8 @@ def load_posts(path):
 #  ★ 막히면 1-6 을 다시 보세요.
 #  ── 힌트 ── 파일 전체를 글자 하나로 읽을 땐 f.read() 입니다.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-14]")
 
 
 # ---------------------------------------------------------------------
@@ -1158,7 +1270,8 @@ def load_posts(path):
 #
 #  ★ 막히면 2-7 을 다시 보세요.
 #
-# TODO: 여기에 코드를 쓰세요
+print("=" * 60)
+print("[3-15]")
 
 
 # ---------------------------------------------------------------------
