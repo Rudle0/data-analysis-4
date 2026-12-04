@@ -2,13 +2,18 @@
 푸는 법: 각 문제 아래 '# 여기에 작성' 자리에 코드를 쓰고 실행하세요.
         내 출력이 '예상 출력'과 같으면 정답입니다. 정답 코드는 03_연습문제_정답.py
 """
+
 from pathlib import Path
 
 import numpy as np
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 tick, ct, cyl, inj, clamp = np.loadtxt(
-    DATA / "11_diecasting_series.csv", delimiter=",", skiprows=1, encoding="utf-8-sig", unpack=True
+    DATA / "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    encoding="utf-8-sig",
+    unpack=True,
 )
 cycle, oil, vib, eff, power, status = np.genfromtxt(
     DATA / "11_hydraulic_cooler.csv", delimiter=",", skip_header=1, encoding="utf-8-sig"
@@ -24,14 +29,16 @@ cycle, oil, vib, eff, power, status = np.genfromtxt(
 # 할 일: ① vib.mean() 결과를 그대로 출력하세요.   print(f"그냥 평균: {값}")
 #        ② 빈 칸 개수를 구해 출력하세요.          print(f"빈 칸 개수: {값}")
 #        ③ 빈 칸을 뺀 평균을 소수 3자리로 출력하세요. print(f"빈 칸 뺀 평균: {값:.3f}")
-# 힌트: np.isnan(vib).sum(), np.nanmean(vib)
 # 예상 출력:
 #   그냥 평균: nan
 #   빈 칸 개수: 6
 #   빈 칸 뺀 평균: 0.566
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 1]")
+print(f"그냥 평균: {vib.mean()}")
+print(f"빈 칸 개수: {np.isnan(vib).sum()}")
+print(f"빈 칸 뺀 평균: {np.nanmean(vib):.3f}")
 
 
 # =====================================================================
@@ -42,14 +49,16 @@ cycle, oil, vib, eff, power, status = np.genfromtxt(
 # 할 일: ① 진동이 0.55 이상인 개수를 출력하세요.  print(f"0.55 이상: {값}")
 #        ② 진동이 0.55 미만인 개수를 출력하세요.  print(f"0.55 미만: {값}")
 #        ③ 두 개수의 합을 출력하세요.            print(f"합계: {값}")
-# 힌트: (vib >= 0.55).sum()  -> True 의 개수를 셉니다
 # 예상 출력:
 #   0.55 이상: 6
 #   0.55 미만: 38
 #   합계: 44
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 2]")
+print(f"0.55 이상: {(vib >= 0.55).sum()}")
+print(f"0.55 미만: {(vib < 0.55).sum()}")
+print(f"합계: {(vib >= 0.55).sum() + (vib < 0.55).sum()}")
 
 
 # =====================================================================
@@ -62,14 +71,15 @@ cycle, oil, vib, eff, power, status = np.genfromtxt(
 #           print(f"|Z|>2 주기: {리스트}")
 #        ② Z 점수 중 가장 작은 값을 소수 2자리로 출력하세요.  print(f"가장 작은 Z: {값:.2f}")
 #           (음수 = 평균보다 낮다 = 효율이 떨어졌다)
-# 힌트: np.abs(z) > 2 로 True/False 배열을 만들고 cycle[...] 로 고르기,
-#       리스트로 바꿀 때는 .astype(int).tolist(),  최솟값은 z.min()
 # 예상 출력:
 #   |Z|>2 주기: [47, 48, 49, 50]
 #   가장 작은 Z: -3.40
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 3]")
+z = (eff - eff.mean()) / eff.std()
+print(f"|Z|>2 주기: {cycle[np.abs(z) > 2].astype(int).tolist()}")
+print(f"가장 작은 Z: {z.min():.2f}")
 
 
 # =====================================================================
@@ -82,14 +92,17 @@ cycle, oil, vib, eff, power, status = np.genfromtxt(
 #           print(f"처음 Z>3 시점: {리스트}")
 #        ② |Z| <= 2 인 값만으로 평균·표준편차를 다시 구하고, 그 기준으로 전체 ct 의 Z 를
 #           다시 계산해 |Z| > 3 인 시점을 출력하세요.  print(f"다시 계산한 Z>3 시점: {리스트}")
-# 힌트: keep = np.abs(z1) <= 2  ->  ct[keep].mean(), ct[keep].std(),
-#       리스트로 바꿀 때는 tick[...].astype(int).tolist()
 # 예상 출력:
 #   처음 Z>3 시점: [50]
 #   다시 계산한 Z>3 시점: [48, 50]
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 4]")
+z1 = (ct - ct.mean()) / ct.std()
+print(f"처음 Z>3 시점: {tick[np.abs(z1) > 3].astype(int).tolist()}")
+keep = np.abs(z1) <= 2
+z2 = (ct - ct[keep].mean()) / ct[keep].std()
+print(f"다시 계산한 Z>3 시점: {tick[np.abs(z2) > 3].astype(int).tolist()}")
 
 
 # =====================================================================
@@ -101,11 +114,13 @@ cycle, oil, vib, eff, power, status = np.genfromtxt(
 # 할 일: ① 형체력(clamp)의 차분을 구하고, 차분 배열의 길이를 출력하세요.  print(f"차분 길이: {값}")
 #        ② 가장 크게 오른 위치 i 를 찾아 구간과 증가량을 출력하세요.
 #           print(f"가장 크게 오른 구간: {int(tick[i])} -> {int(tick[i + 1])}, 증가량: {값:.1f}")
-# 힌트: np.diff(), .argmax() (가장 큰 값의 위치), .max()
 # 예상 출력:
 #   차분 길이: 49
 #   가장 크게 오른 구간: 46 -> 47, 증가량: 109.0
 # =====================================================================
-# 여기에 작성
-
-
+print("=" * 50)
+print("[문제 5]")
+d = np.diff(clamp)
+print(f"차분 길이: {len(d)}")
+i = d.argmax()
+print(f"가장 크게 오른 구간: {int(tick[i])} -> {int(tick[i + 1])}, 증가량: {d.max():.1f}")

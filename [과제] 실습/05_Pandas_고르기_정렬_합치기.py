@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
 
 shot = pd.read_csv(DATA / "13_diecasting_shot.csv", encoding="utf-8-sig")  # 200x8, NaN 70 = 같은 14행 x 숫자 5열

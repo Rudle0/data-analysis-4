@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams["font.family"] = "Malgun Gothic"
 plt.rcParams["axes.unicode_minus"] = False

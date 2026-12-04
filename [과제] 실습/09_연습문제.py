@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"  # 그림 저장 폴더
+OUT = Path(__file__).resolve().parent / "outputs"  # 그림 저장 폴더
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams["font.family"] = "Malgun Gothic"  # 한글 글꼴
 plt.rcParams["axes.unicode_minus"] = False  # 마이너스(-) 기호 깨짐 방지
@@ -30,15 +30,24 @@ proc = pd.read_csv(DATA / "17_열처리_공정.csv", encoding="utf-8-sig")
 # 할 일: ① 로트C, 로트B 순서로 온도 선 그래프(marker="o")를 같은 ax 에 그리세요. (x=측정시각, y=온도)
 #        ② 확인용으로 x축 첫 눈금 글자, 마지막 눈금 글자, 눈금 개수를 출력하세요.
 #        ③ OUT / "09_연습_1.png" 로 저장하세요.
-# 힌트: 로트 고르기 df[df["배치"] == "로트C"], 그리기 ax.plot(x, y, marker="o")
-#       눈금 글자는 그림을 한 번 그려야 채워집니다: fig.canvas.draw() 다음에
-#       labels = [t.get_text() for t in ax.get_xticklabels()]  -> labels[0], labels[-1], len(labels)
 # 예상 출력:
 #   첫 눈금: 09:10
 #   마지막 눈금: 09:00
 #   눈금 개수: 15
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 1]")
+fig, ax = plt.subplots()
+for lot in ["로트C", "로트B"]:
+    part = df[df["배치"] == lot]
+    ax.plot(part["측정시각"], part["온도"], marker="o")
+fig.canvas.draw()
+labels = [t.get_text() for t in ax.get_xticklabels()]
+print(f"첫 눈금: {labels[0]}")
+print(f"마지막 눈금: {labels[-1]}")
+print(f"눈금 개수: {len(labels)}")
+fig.savefig(OUT / "09_연습_1.png")
+plt.close(fig)
 
 
 
@@ -50,15 +59,21 @@ proc = pd.read_csv(DATA / "17_열처리_공정.csv", encoding="utf-8-sig")
 # 할 일: ① 배치별 CP값 평균을 구해 막대그래프를 그리세요. (y축 범위는 건드리지 마세요)
 #        ② 확인용으로 막대 개수, 막대 높이(소수 셋째 자리), y축 아래 끝 값을 출력하세요.
 #        ③ OUT / "09_연습_2.png" 로 저장하세요.
-# 힌트: 평균 df.groupby("배치")["CP값"].mean(), 그리기 ax.bar(평균.index, 평균.values)
-#       막대 목록 ax.patches -> 개수 len(ax.patches), 높이 [round(float(p.get_height()), 3) for p in ax.patches]
-#       y축 범위 ax.get_ylim() -> (아래 끝, 위 끝) 이므로 [0]
 # 예상 출력:
 #   막대 개수: 3
 #   막대 높이: [0.461, 0.45, 0.452]
 #   y축 아래 끝: 0.0
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 2]")
+fig, ax = plt.subplots()
+cp = df.groupby("배치")["CP값"].mean()
+ax.bar(cp.index, cp.values)
+print(f"막대 개수: {len(ax.patches)}")
+print(f"막대 높이: {[round(float(p.get_height()), 3) for p in ax.patches]}")
+print(f"y축 아래 끝: {ax.get_ylim()[0]}")
+fig.savefig(OUT / "09_연습_2.png")
+plt.close(fig)
 
 
 
@@ -70,14 +85,20 @@ proc = pd.read_csv(DATA / "17_열처리_공정.csv", encoding="utf-8-sig")
 # 할 일: ① OP값 히스토그램을 bins=5 로 그리세요.
 #        ② 확인용으로 구간별 개수(정수 리스트), 경계 개수, 경계 값(소수 첫째 자리)을 출력하세요.
 #        ③ OUT / "09_연습_3.png" 로 저장하세요.
-# 힌트: counts, edges, _ = ax.hist(df["OP값"], bins=5)
-#       counts.astype(int).tolist(), len(edges), edges.round(1).tolist()
 # 예상 출력:
 #   구간별 개수: [1, 2, 7, 16, 18]
 #   경계 개수: 6
 #   경계: [7.7, 26.2, 44.6, 63.1, 81.5, 100.0]
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 3]")
+fig, ax = plt.subplots()
+counts, edges, _ = ax.hist(df["OP값"], bins=5)
+print(f"구간별 개수: {counts.astype(int).tolist()}")
+print(f"경계 개수: {len(edges)}")
+print(f"경계: {edges.round(1).tolist()}")
+fig.savefig(OUT / "09_연습_3.png")
+plt.close(fig)
 
 
 
@@ -89,15 +110,21 @@ proc = pd.read_csv(DATA / "17_열처리_공정.csv", encoding="utf-8-sig")
 # 할 일: ① x=온도, y=OP값 산점도를 그리고, y=10 에 빨간 점선 가로선을 그으세요.
 #        ② 확인용으로 그려진 점 개수, OP값이 10 이하인 점 수, 온도-OP값 상관계수(소수 셋째 자리)를 출력하세요.
 #        ③ OUT / "09_연습_4.png" 로 저장하세요.
-# 힌트: ax.scatter(x, y), 가로선 ax.axhline(10, color="red", ls="--")
-#       그려진 점 개수 len(ax.collections[0].get_offsets())
-#       조건에 맞는 개수 int((df["OP값"] <= 10).sum()), 상관계수 df["온도"].corr(df["OP값"])
 # 예상 출력:
 #   점 개수: 44
 #   기준선(OP 10) 이하 점 수: 1
 #   상관계수: -0.783
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 4]")
+fig, ax = plt.subplots()
+ax.scatter(df["온도"], df["OP값"])
+ax.axhline(10, color="red", ls="--")
+print(f"점 개수: {len(ax.collections[0].get_offsets())}")
+print(f"기준선(OP 10) 이하 점 수: {(df['OP값'] <= 10).sum()}")
+print(f"상관계수: {df['온도'].corr(df['OP값']):.3f}")
+fig.savefig(OUT / "09_연습_4.png")
+plt.close(fig)
 
 
 
@@ -111,14 +138,24 @@ proc = pd.read_csv(DATA / "17_열처리_공정.csv", encoding="utf-8-sig")
 #           왼쪽에 before, 오른쪽에 after 히스토그램(bins=10)을 그리세요.
 #        ③ 확인용으로 두 히스토그램의 구간별 개수, 평균(전/후), 표준편차(전/후)를 소수 둘째 자리로 출력하세요.
 #        ④ OUT / "09_연습_5.png" 로 저장하세요.
-# 힌트: 빈 칸 빼기 .dropna(), 평균으로 채우기 .fillna(열.mean()), 표준편차 .std()
-#       cnt, _, _ = axes[0].hist(before, bins=10) -> cnt.astype(int).tolist()
 # 예상 출력:
 #   결측 제외(dropna) 구간별 개수: [2, 2, 2, 5, 3, 6, 9, 15, 36, 35]
 #   평균대치(fillna) 구간별 개수: [2, 2, 2, 5, 3, 6, 9, 20, 36, 35]
 #   평균: 66.04 66.04
 #   표준편차: 1.52 1.48
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 5]")
+before = proc["세정기"].dropna()
+after = proc["세정기"].fillna(proc["세정기"].mean())
+fig, axes = plt.subplots(1, 2, sharex=True, sharey=True)
+cb, _, _ = axes[0].hist(before, bins=10)
+ca, _, _ = axes[1].hist(after, bins=10)
+print(f"결측 제외(dropna) 구간별 개수: {cb.astype(int).tolist()}")
+print(f"평균대치(fillna) 구간별 개수: {ca.astype(int).tolist()}")
+print(f"평균: {before.mean():.2f} {after.mean():.2f}")
+print(f"표준편차: {before.std():.2f} {after.std():.2f}")
+fig.savefig(OUT / "09_연습_5.png")
+plt.close(fig)
 
 

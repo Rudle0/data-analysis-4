@@ -20,13 +20,14 @@ small = pd.read_csv(DATA / "13_diecasting_small.csv", encoding="utf-8-sig")
 # 상황: 같은 3:8 이라도 loc(라벨=행 이름으로 고르기)은 끝을 포함하고,
 #       iloc(위치=몇 번째로 고르기)은 끝을 빼고 고릅니다.
 # 할 일: small.loc[3:8] 과 small.iloc[3:8] 의 행 수를 각각 구해 출력하세요.
-# 힌트: len(), .loc[], .iloc[]
 # 예상 출력:
 #   loc 행 수: 6
 #   iloc 행 수: 5
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 1]")
+print(f"loc 행 수: {len(small.loc[3:8])}")
+print(f"iloc 행 수: {len(small.iloc[3:8])}")
 
 
 # =====================================================================
@@ -37,13 +38,15 @@ small = pd.read_csv(DATA / "13_diecasting_small.csv", encoding="utf-8-sig")
 # 할 일: small 에서 품질등급이 "주의" 인 행만 골라
 #        ① 남은 행의 인덱스 목록을 리스트로 출력하세요.
 #        ② 그중 첫 번째 행의 '샷' 값을 출력하세요.
-# 힌트: small[조건], .index.tolist(), .iloc[0]["샷"]
 # 예상 출력:
 #   인덱스: [2, 7, 12, 17, 22, 27]
 #   첫 행 샷: 3
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 2]")
+caution = small[small["품질등급"] == "주의"]
+print(f"인덱스: {caution.index.tolist()}")
+print(f"첫 행 샷: {caution.iloc[0]['샷']}")
 
 
 # =====================================================================
@@ -54,15 +57,19 @@ small = pd.read_csv(DATA / "13_diecasting_small.csv", encoding="utf-8-sig")
 # 할 일: shot 의 '사이클타임' 열로 아래 네 개를 세어 출력하세요.
 #        ① 25 초과인 행 수  ② 25 이하인 행 수  ③ 결측치 행 수
 #        ④ ~(사이클타임 > 25) 로 센 행 수
-# 힌트: (조건).sum(), .isna(), ~
 # 예상 출력:
 #   25 초과: 84
 #   25 이하: 102
 #   결측치: 14
 #   ~(25 초과): 116
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 3]")
+ct = shot["사이클타임"]
+print(f"25 초과: {(ct > 25).sum()}")
+print(f"25 이하: {(ct <= 25).sum()}")
+print(f"결측치: {ct.isna().sum()}")
+print(f"~(25 초과): {(~(ct > 25)).sum()}")
 
 
 # =====================================================================
@@ -74,14 +81,17 @@ small = pd.read_csv(DATA / "13_diecasting_small.csv", encoding="utf-8-sig")
 #        ① 오름차순 정렬한 뒤 마지막 1개 값을 리스트로 출력하세요.
 #        ② 진짜 최댓값을 출력하세요.
 #        ③ 큰 값 3개를 리스트로 출력하세요.
-# 힌트: .sort_values(), .tail(1).tolist(), .max(), .nlargest(3).tolist()
 # 예상 출력:
 #   정렬 후 마지막: [nan]
 #   최댓값: 1159.0
 #   큰 값 3개: [1159.0, 1158.0, 1157.0]
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 4]")
+p = shot["주조압력"]
+print(f"정렬 후 마지막: {p.sort_values().tail(1).tolist()}")
+print(f"최댓값: {p.max()}")
+print(f"큰 값 3개: {p.nlargest(3).tolist()}")
 
 
 # =====================================================================
@@ -95,13 +105,18 @@ small = pd.read_csv(DATA / "13_diecasting_small.csv", encoding="utf-8-sig")
 #        ③ small 에서 대장에 없는 설비ID 의 행 수(merge 전에 미리 세기)
 #        ④ how="left" 결과의 '도입연도' 열 dtype(자료형)
 #        을 출력하세요. (④ NaN 이 끼면 정수가 실수로 바뀌는 것 확인)
-# 힌트: small.merge(master, on="설비ID", how=...), len(), .isin(), ~, .dtype
 # 예상 출력:
 #   inner 행 수: 21
 #   left 행 수: 30
 #   대장에 없는 행: 9
 #   left 도입연도 dtype: float64
 # =====================================================================
-# 여기에 작성
-
+print("=" * 50)
+print("[문제 5]")
+inner = small.merge(master, on="설비ID", how="inner")
+left = small.merge(master, on="설비ID", how="left")
+print(f"inner 행 수: {len(inner)}")
+print(f"left 행 수: {len(left)}")
+print(f"대장에 없는 행: {(~small['설비ID'].isin(master['설비ID'])).sum()}")
+print(f"left 도입연도 dtype: {left['도입연도'].dtype}")
 

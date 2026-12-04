@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
 
 df = pd.read_csv(DATA / "15_사출성형_공정.csv", encoding="utf-8-sig")   # 250x22, 결측 475

@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 COMP, SMALL, DIGI, SEMI = (DATA / f"12_metro_{n}.csv" for n in ("compressor", "small", "digital", "compressor_semicolon"))
 rd = partial(pd.read_csv, encoding="utf-8-sig")
 

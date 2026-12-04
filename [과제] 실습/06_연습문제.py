@@ -18,14 +18,16 @@ hyd = pd.read_csv(DATA / "14_hydraulic.csv", encoding="utf-8-sig")
 # 상황: 아래 준비 코드가 '운전부하' 복사본(load)의 앞 4칸을 결측치(빈 칸, NaN)로 만들었습니다.
 #       value_counts(값별 개수 세기)는 기본으로 NaN 을 세지 않습니다.
 # 할 일: load.value_counts() 의 합계와, dropna=False 를 넣었을 때의 합계를 각각 출력하세요.
-# 힌트: .value_counts(), .value_counts(dropna=False), .sum()
 # 예상 출력:
 #   기본 합계: 116
 #   dropna=False 합계: 120
 # =====================================================================
+print("=" * 50)
+print("[문제 1]")
 load = hyd["운전부하"].copy()  # 준비 코드(그대로 두세요)
 load.iloc[[0, 1, 2, 3]] = None
-# 여기에 작성
+print(f"기본 합계: {load.value_counts().sum()}")
+print(f"dropna=False 합계: {load.value_counts(dropna=False).sum()}")
 
 
 
@@ -35,13 +37,15 @@ load.iloc[[0, 1, 2, 3]] = None
 # 상황: groupby(같은 값끼리 묶기)로 냉각기상태별 '냉각효율' 평균을 보고 싶습니다.
 # 할 일: ① 냉각기상태별 냉각효율 평균을 소수 첫째 자리로 반올림해 딕셔너리로 출력하세요.
 #        ② 평균이 가장 큰 냉각기상태 이름을 출력하세요.
-# 힌트: hyd.groupby("냉각기상태")["냉각효율"].mean(), .round(1), .to_dict(), .idxmax()
-#       (idxmax 는 가장 큰 '값'이 아니라 그 값의 '이름(라벨)'을 돌려줍니다)
 # 예상 출력:
 #   평균: {'고장': 20.1, '저하': 27.2, '정상': 47.0}
 #   가장 큰 상태: 정상
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 2]")
+m = hyd.groupby("냉각기상태")["냉각효율"].mean()
+print(f"평균: {m.round(1).to_dict()}")
+print(f"가장 큰 상태: {m.idxmax()}")
 
 
 
@@ -54,14 +58,17 @@ load.iloc[[0, 1, 2, 3]] = None
 # 할 일: gap 을 냉각기상태로 묶어
 #        ① 그룹별 size 를 딕셔너리로 출력하세요.
 #        ② 그룹별 '진동' 의 count 를 딕셔너리로 출력하세요.
-# 힌트: gap.groupby("냉각기상태").size(), gap.groupby("냉각기상태")["진동"].count(), .to_dict()
 # 예상 출력:
 #   size: {'고장': 40, '저하': 40, '정상': 40}
 #   count: {'고장': 38, '저하': 39, '정상': 40}
 # =====================================================================
+print("=" * 50)
+print("[문제 3]")
 gap = hyd.copy()  # 준비 코드(그대로 두세요)
 gap.loc[[0, 1, 40], "진동"] = np.nan
-# 여기에 작성
+g = gap.groupby("냉각기상태")
+print(f"size: {g.size().to_dict()}")
+print(f"count: {g['진동'].count().to_dict()}")
 
 
 
@@ -73,14 +80,17 @@ gap.loc[[0, 1, 40], "진동"] = np.nan
 # 할 일: ① 두 열로 groupby 한 '진동' 평균 결과의 칸 수(길이)를 출력하세요.
 #        ② index=냉각기상태, columns=운전부하, values=진동 인 pivot_table 의 전체 칸 수를 출력하세요.
 #        ③ 그 pivot_table 의 NaN 칸 수를 출력하세요.
-# 힌트: hyd.groupby(["냉각기상태", "운전부하"])["진동"].mean(), .size,
-#       hyd.pivot_table(index=..., columns=..., values=...), .isna().sum().sum()
 # 예상 출력:
 #   groupby 칸 수: 5
 #   pivot_table 칸 수: 6
 #   NaN 칸 수: 1
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 4]")
+pt = hyd.pivot_table(index="냉각기상태", columns="운전부하", values="진동")
+print(f"groupby 칸 수: {len(hyd.groupby(['냉각기상태', '운전부하'])['진동'].mean())}")
+print(f"pivot_table 칸 수: {pt.size}")
+print(f"NaN 칸 수: {pt.isna().sum().sum()}")
 
 
 
@@ -91,12 +101,13 @@ gap.loc[[0, 1, 40], "진동"] = np.nan
 #       전체로 잴 때와 그룹으로 나눠 잴 때 부호까지 다를 수 있습니다(심슨의 역설).
 # 할 일: ① 전체 데이터에서 '진동' 과 '압력' 의 상관계수를 소수 넷째 자리로 반올림해 출력하세요.
 #        ② 운전부하별로 나눠 잰 상관계수를 넷째 자리로 반올림해 딕셔너리로 출력하세요.
-# 힌트: hyd["진동"].corr(hyd["압력"]),
-#       hyd.groupby("운전부하")["진동"].corr(hyd["압력"]), .round(4), .to_dict()
 # 예상 출력:
 #   전체 r: 0.5236
 #   부하별 r: {'고부하': 0.9228, '저부하': -0.7826}
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 5]")
+print(f"전체 r: {round(hyd['진동'].corr(hyd['압력']), 4)}")
+print(f"부하별 r: {hyd.groupby('운전부하')['진동'].corr(hyd['압력']).round(4).to_dict()}")
 
 

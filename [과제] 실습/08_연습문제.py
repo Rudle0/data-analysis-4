@@ -22,16 +22,18 @@ weld = pd.read_csv(DATA / "16_welding.csv", encoding="utf-8-sig")
 # 할 일: cast["실린더압력"] 으로 ① Q1 을 출력하세요.
 #        ② 실린더압력 중 Q1 과 똑같은 값이 몇 개인지 출력하세요.
 #        ③ Q1 계산에 쓰인 값 개수(빈 칸 제외)를 출력하세요.
-# 힌트: .quantile(0.25), (s == q1).sum(), .count()
-#       print(f"Q1: {q1}")
-#       print(f"Q1 과 같은 값 개수: {...}")
-#       print(f"계산에 쓰인 값 개수: {...}")
 # 예상 출력:
 #   Q1: 215.75
 #   Q1 과 같은 값 개수: 0
 #   계산에 쓰인 값 개수: 188
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 1]")
+s = cast["실린더압력"]
+q1 = s.quantile(0.25)
+print(f"Q1: {q1}")
+print(f"Q1 과 같은 값 개수: {(s == q1).sum()}")
+print(f"계산에 쓰인 값 개수: {s.count()}")
 
 
 
@@ -43,16 +45,16 @@ weld = pd.read_csv(DATA / "16_welding.csv", encoding="utf-8-sig")
 # 할 일: ① 기본 duplicated() 로 센 중복 행 수를 출력하세요.
 #        ② keep=False (겹치는 행을 전부 True) 로 센 수를 출력하세요.
 #        ③ 중복을 지운 뒤 행 수를 출력하세요.
-# 힌트: weld.duplicated().sum(), weld.duplicated(keep=False).sum(), weld.drop_duplicates()
-#       print(f"중복 행 수(기본): {...}")
-#       print(f"겹치는 행 전부: {...}")
-#       print(f"중복 제거 후 행 수: {...}")
 # 예상 출력:
 #   중복 행 수(기본): 3
 #   겹치는 행 전부: 6
 #   중복 제거 후 행 수: 159
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 2]")
+print(f"중복 행 수(기본): {weld.duplicated().sum()}")
+print(f"겹치는 행 전부: {weld.duplicated(keep=False).sum()}")
+print(f"중복 제거 후 행 수: {len(weld.drop_duplicates())}")
 
 
 
@@ -64,16 +66,20 @@ weld = pd.read_csv(DATA / "16_welding.csv", encoding="utf-8-sig")
 # 할 일: cast["비스킷두께"] 로 ① IQR 을 출력하세요.
 #        ② 아래 경계와 위 경계를 출력하세요.
 #        ③ 경계 밖에 있는 값들을 리스트로 출력하세요. (반올림하지 말고 원래 값 그대로)
-# 힌트: .quantile([0.25, 0.75]) 로 q1, q3 를 한 번에, (s < 아래) | (s > 위), s[조건].tolist()
-#       print(f"IQR: {iqr}")
-#       print(f"경계: {아래} ~ {위}")
-#       print(f"경계 밖 값: {리스트}")
 # 예상 출력:
 #   IQR: 6.0
 #   경계: 2.0 ~ 26.0
 #   경계 밖 값: [27.0]
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 3]")
+s = cast["비스킷두께"]
+q1, q3 = s.quantile([0.25, 0.75])
+iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+print(f"IQR: {iqr}")
+print(f"경계: {low} ~ {high}")
+print(f"경계 밖 값: {s[(s < low) | (s > high)].tolist()}")
 
 
 
@@ -86,18 +92,24 @@ weld = pd.read_csv(DATA / "16_welding.csv", encoding="utf-8-sig")
 #        ② 경계 밖 행 중 상태가 1 인 행 수를 출력하세요.
 #        ③ 상태가 1 인 행 전체 수를 출력하세요.
 #        ④ 상태가 1 인데 경계 밖으로 못 잡은 행 수를 출력하세요.
-# 힌트: far = (s < 아래) | (s > 위),  이상 = cast["상태"] == 1,  (far & 이상).sum(),  (~far & 이상).sum()
-#       print(f"경계 밖 행 수: {...}")
-#       print(f"경계 밖 중 상태1: {...}")
-#       print(f"상태1 전체: {...}")
-#       print(f"못 잡은 상태1: {...}")
 # 예상 출력:
 #   경계 밖 행 수: 6
 #   경계 밖 중 상태1: 6
 #   상태1 전체: 20
 #   못 잡은 상태1: 14
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 4]")
+s = cast["실린더압력"]
+q1, q3 = s.quantile([0.25, 0.75])
+iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+far = (s < low) | (s > high)
+bad = cast["상태"] == 1
+print(f"경계 밖 행 수: {far.sum()}")
+print(f"경계 밖 중 상태1: {(far & bad).sum()}")
+print(f"상태1 전체: {bad.sum()}")
+print(f"못 잡은 상태1: {(~far & bad).sum()}")
 
 
 
@@ -110,15 +122,17 @@ weld = pd.read_csv(DATA / "16_welding.csv", encoding="utf-8-sig")
 #        ① (s != clip결과) 로 센 칸 수를 출력하세요.
 #        ② 빈 칸을 뺀 '진짜 바뀐 칸' 수를 출력하세요.
 #        ③ clip 결과 중 아래 경계값과 똑같아진 칸 수를 출력하세요.
-# 힌트: s.clip(아래, 위), (s != c).sum(), ((s != c) & s.notna()).sum(), (c == 아래).sum()
-#       print(f"!= 로 센 칸: {...}")
-#       print(f"진짜 바뀐 칸: {...}")
-#       print(f"아래 경계값이 된 칸: {...}")
 # 예상 출력:
 #   != 로 센 칸: 20
 #   진짜 바뀐 칸: 6
 #   아래 경계값이 된 칸: 6
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 5]")
+s = cast["실린더압력"].copy()
+c = s.clip(low, high)  # low, high 는 문제 4 의 실린더압력 경계
+print(f"!= 로 센 칸: {(s != c).sum()}")
+print(f"진짜 바뀐 칸: {((s != c) & s.notna()).sum()}")
+print(f"아래 경계값이 된 칸: {(c == low).sum()}")
 
 

@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 OUT.mkdir(parents=True, exist_ok=True)
 
 cast = pd.read_csv(DATA / "16_diecasting.csv", encoding="utf-8-sig")  # 202x7, 결측 70 = 14행 x 측정5열

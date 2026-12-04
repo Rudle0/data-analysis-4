@@ -1345,6 +1345,34 @@ print("=" * 60)
 print("[3-14]")
 
 
+def load_names(path):
+    """-> {메일: 이름} 딕셔너리"""
+    lines = read_file(path)[1:]  # 헤더 제외
+    email_name = {}
+    for line in lines:
+        splited = line.split(",")
+        if len(splited) != 4:
+            continue
+        name_raw, email_raw, region, point_raw = splited
+        name = name_raw.strip()
+        email = email_raw.strip().lower()
+        email_name[email] = name
+    return email_name
+
+
+def fill(template, name, book):
+    return template.format(이름=name, 도서=book)
+
+
+def make_notices(template, names, path):
+    """-> (안내문 목록, 명단에 없는 메일 수, 겹친 줄 수)"""
+    pass
+
+
+output_path = "notices.txt"
+template = read_file("notice_template.txt")[0]
+members = read_file("members.csv")
+loans_nov = read_file("loans_nov.csv")
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    안내문 10통 -> notices.txt (명단에 없는 메일 1통 · 겹친 줄 1줄)

@@ -12,7 +12,7 @@ import numpy as np
 
 np.set_printoptions(precision=2, suppress=True)  # 표시만 바뀜: 0.0044 도 '0.' 으로 보인다
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"
+OUT = Path(__file__).resolve().parent / "outputs"
 DIE, COOL = DATA / "11_diecasting_series.csv", DATA / "11_hydraulic_cooler.csv"
 
 # %% [1] 읽기 - BOM, 쌓기 방향, loadtxt vs genfromtxt

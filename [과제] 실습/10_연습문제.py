@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-OUT = Path(__file__).resolve().parent.parent / "outputs" / "복습_ADP"  # 그림 저장 폴더
+OUT = Path(__file__).resolve().parent / "outputs"  # 그림 저장 폴더
 OUT.mkdir(parents=True, exist_ok=True)
 plt.rcParams["font.family"] = "Malgun Gothic"  # 한글 글꼴
 plt.rcParams["axes.unicode_minus"] = False  # 마이너스(-) 기호 깨짐 방지
@@ -29,13 +29,19 @@ lines = ["주간", "야간", "특근"]  # 그림에 쓸 라인 순서
 #           건조출력 히스토그램을 그리세요.
 #        ② 확인용으로 bins=6 의 구간별 개수(정수 리스트)와, bins=24 에서 개수가 0 인 빈 구간 수를 출력하세요.
 #        ③ OUT / "10_연습_1.png" 로 저장하세요.
-# 힌트: c6, _, _ = axes[0].hist(df["건조출력"], bins=6) -> c6.astype(int).tolist()
-#       빈 구간 수 int((c24 == 0).sum())
 # 예상 출력:
 #   bins=6 구간별 개수: [5, 3, 26, 156, 95, 12]
 #   bins=24 빈 구간 수: 4
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 1]")
+fig, axes = plt.subplots(1, 2)
+c6, _, _ = axes[0].hist(df["건조출력"], bins=6)
+c24, _, _ = axes[1].hist(df["건조출력"], bins=24)
+print(f"bins=6 구간별 개수: {c6.astype(int).tolist()}")
+print(f"bins=24 빈 구간 수: {(c24 == 0).sum()}")
+fig.savefig(OUT / "10_연습_1.png")
+plt.close(fig)
 
 
 
@@ -48,15 +54,23 @@ lines = ["주간", "야간", "특근"]  # 그림에 쓸 라인 순서
 #        ② reindex(lines) 로 주간/야간/특근 순서로 바꾼 뒤 막대그래프를 그리세요.
 #        ③ 확인용으로 x축 눈금 글자와 막대 높이(정수)를 출력하세요.
 #        ④ OUT / "10_연습_2.png" 로 저장하세요.
-# 힌트: high = df[df["건조출력"] >= 25], vc = high["라인"].value_counts() -> vc.index.tolist()
-#       vc = vc.reindex(lines), ax.bar(vc.index, vc.values)
-#       눈금 글자 [t.get_text() for t in ax.get_xticklabels()], 높이 [int(p.get_height()) for p in ax.patches]
 # 예상 출력:
 #   value_counts 순서: ['야간', '특근', '주간']
 #   x축 눈금: ['주간', '야간', '특근']
 #   막대 높이: [5, 16, 9]
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 2]")
+high = df[df["건조출력"] >= 25]
+vc = high["라인"].value_counts()
+print(f"value_counts 순서: {vc.index.tolist()}")
+vc = vc.reindex(lines)
+fig, ax = plt.subplots()
+ax.bar(vc.index, vc.values)
+print(f"x축 눈금: {[t.get_text() for t in ax.get_xticklabels()]}")
+print(f"막대 높이: {[int(p.get_height()) for p in ax.patches]}")
+fig.savefig(OUT / "10_연습_2.png")
+plt.close(fig)
 
 
 
@@ -69,15 +83,23 @@ lines = ["주간", "야간", "특근"]  # 그림에 쓸 라인 순서
 #        ② 세정기 박스플롯을 그리세요. (눈금 이름 "세정기")
 #        ③ 확인용으로 그림의 수염 끝 두 값과 이상점(울타리 밖 점) 개수를 출력하세요.
 #        ④ OUT / "10_연습_3.png" 로 저장하세요.
-# 힌트: q1, q3 = s.quantile([0.25, 0.75])
-#       box = ax.boxplot([s.values], tick_labels=["세정기"])   (예전 예제의 labels= 는 이제 에러)
-#       수염 끝 [float(w.get_ydata()[1]) for w in box["whiskers"]], 이상점 수 len(box["fliers"][0].get_ydata())
 # 예상 출력:
 #   울타리: 63.05 70.65
 #   수염 끝: [63.2, 70.5]
 #   이상점 수: 14
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 3]")
+s = df["세정기"]
+q1, q3 = s.quantile([0.25, 0.75])
+iqr = q3 - q1
+print(f"울타리: {q1 - 1.5 * iqr:.2f} {q3 + 1.5 * iqr:.2f}")
+fig, ax = plt.subplots()
+box = ax.boxplot([s.values], tick_labels=["세정기"])
+print(f"수염 끝: {[float(w.get_ydata()[1]) for w in box['whiskers']]}")
+print(f"이상점 수: {len(box['fliers'][0].get_ydata())}")
+fig.savefig(OUT / "10_연습_3.png")
+plt.close(fig)
 
 
 
@@ -90,15 +112,25 @@ lines = ["주간", "야간", "특근"]  # 그림에 쓸 라인 순서
 #        ② 두 집단 히스토그램을 같은 edges, density=True, alpha=0.6 으로 한 ax 에 겹쳐 그리고 범례를 다세요.
 #        ③ 확인용으로 두 집단 줄 수, 경계 개수, 각 히스토그램의 넓이 합(높이 x 구간 폭의 합, 소수 여섯째 자리)을 출력하세요.
 #        ④ OUT / "10_연습_4.png" 로 저장하세요.
-# 힌트: normal = df.loc[df["판정"] == "정상", "제어출력"], edges = np.histogram_bin_edges(df["제어출력"], bins=10)
-#       cn, _, _ = ax.hist(normal, bins=edges, density=True, alpha=0.6, label="정상")
-#       넓이 합 round(float((cn * np.diff(edges)).sum()), 6)
 # 예상 출력:
 #   줄 수: 285 12
 #   경계 개수: 11
 #   넓이 합: 1.0 1.0
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 4]")
+normal = df.loc[df["판정"] == "정상", "제어출력"]
+abnormal = df.loc[df["판정"] == "이상", "제어출력"]
+edges = np.histogram_bin_edges(df["제어출력"], bins=10)
+fig, ax = plt.subplots()
+cn, _, _ = ax.hist(normal, bins=edges, density=True, alpha=0.6, label="정상")
+ca, _, _ = ax.hist(abnormal, bins=edges, density=True, alpha=0.6, label="이상")
+ax.legend()
+print(f"줄 수: {len(normal)} {len(abnormal)}")
+print(f"경계 개수: {len(edges)}")
+print(f"넓이 합: {round(float((cn * np.diff(edges)).sum()), 6)} {round(float((ca * np.diff(edges)).sum()), 6)}")
+fig.savefig(OUT / "10_연습_4.png")
+plt.close(fig)
 
 
 
@@ -111,16 +143,25 @@ lines = ["주간", "야간", "특근"]  # 그림에 쓸 라인 순서
 #        ② ax.imshow 로 히트맵을 그리세요 (cmap="coolwarm", vmin=-1, vmax=1). x/y 눈금에 열 이름을 달고 컬러바를 붙이세요.
 #        ③ 확인용으로 색 범위와 소입로온도-제어출력 상관계수(소수 셋째 자리)를 출력하세요.
 #        ④ OUT / "10_연습_5.png" 로 저장하세요.
-# 힌트: 빠진 열 [c for c in df.columns if c not in cm.columns], 표 크기 cm.shape
-#       im = ax.imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1), fig.colorbar(im, ax=ax)
-#       눈금 ax.set_xticks(range(5), cm.columns), 색 범위 [float(v) for v in im.get_clim()]
-#       상관계수 cm.loc["소입로온도", "제어출력"]
 # 예상 출력:
 #   빠진 열: ['라인', '판정']
 #   표 크기: (5, 5)
 #   색 범위: [-1.0, 1.0]
 #   소입로온도-제어출력: -0.736
 # =====================================================================
-# 여기에 작성
+print("=" * 50)
+print("[문제 5]")
+cm = df.corr(numeric_only=True)
+print(f"빠진 열: {[c for c in df.columns if c not in cm.columns]}")
+print(f"표 크기: {cm.shape}")
+fig, ax = plt.subplots()
+im = ax.imshow(cm.values, cmap="coolwarm", vmin=-1, vmax=1)
+ax.set_xticks(range(len(cm.columns)), cm.columns)
+ax.set_yticks(range(len(cm.columns)), cm.columns)
+fig.colorbar(im, ax=ax)
+print(f"색 범위: {[float(v) for v in im.get_clim()]}")
+print(f"소입로온도-제어출력: {cm.loc['소입로온도', '제어출력']:.3f}")
+fig.savefig(OUT / "10_연습_5.png")
+plt.close(fig)
 
 
